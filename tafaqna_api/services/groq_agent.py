@@ -93,12 +93,17 @@ class GroqAgent:
         tools = self._build_tool_payload()
 
         for _ in range(self.max_tool_rounds + 1):
+            request_kwargs: dict[str, Any] = {
+                "model": self.model,
+                "messages": messages,
+                "temperature": self.temperature,
+            }
+            if tools:
+                request_kwargs["tools"] = tools
+                request_kwargs["tool_choice"] = "auto"
+
             response = await self.client.chat.completions.create(
-                model=self.model,
-                messages=messages,
-                temperature=self.temperature,
-                tools=tools or None,
-                tool_choice="auto" if tools else None,
+                **request_kwargs,
             )
             assistant_message = response.choices[0].message
             assistant_record: dict[str, Any] = {

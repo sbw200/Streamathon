@@ -3,3 +3,7 @@
 __pycache__/
 .pytest_cache/
 *.pyc
+*.egg-info/
+context.md
+fih (1).docx
+hackathon-plan.md

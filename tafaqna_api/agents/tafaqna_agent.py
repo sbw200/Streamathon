@@ -1,8 +1,9 @@
 from __future__ import annotations
 
-from typing import Any
-
 from tafaqna_api.config import Settings
+from tafaqna_api.schemas import AnalysisResponse, BillingDecision, ExtractedAgreement
+from tafaqna_api.services.decision import decide_billing_flow
+from tafaqna_api.services.extraction import AgreementExtractionService
 from tafaqna_api.services.groq_agent import GroqAgent
 
 
@@ -14,31 +15,35 @@ class TafaqnaAgent:
             model=settings.groq_model,
             base_url=settings.groq_base_url,
             temperature=settings.groq_temperature,
-            system_prompt=settings.system_prompt,
+            system_prompt=settings.extraction_system_prompt,
         )
+        self.extraction_service = AgreementExtractionService(self.agent)
 
-    def register_tool(
+    async def extract_agreement(
         self,
-        *,
-        name: str,
-        description: str,
-        parameters: dict[str, Any],
-        handler: Any,
-    ) -> None:
-        self.agent.register_tool(
-            name=name,
-            description=description,
-            parameters=parameters,
-            handler=handler,
-        )
-
-    async def reply_to_customer_message(
-        self,
-        user_text: str,
+        agreement_text: str,
         *,
         system_prompt: str | None = None,
-    ):
-        return await self.agent.run(
-            user_text=user_text,
+    ) -> ExtractedAgreement:
+        return await self.extraction_service.extract(
+            agreement_text,
             system_prompt=system_prompt,
+        )
+
+    def decide_billing_flow(self, extracted: ExtractedAgreement) -> BillingDecision:
+        return decide_billing_flow(extracted)
+
+    async def analyze_agreement(
+        self,
+        agreement_text: str,
+        *,
+        system_prompt: str | None = None,
+    ) -> AnalysisResponse:
+        extracted = await self.extract_agreement(
+            agreement_text,
+            system_prompt=system_prompt,
+        )
+        return AnalysisResponse(
+            extracted=extracted,
+            decision=self.decide_billing_flow(extracted),
         )

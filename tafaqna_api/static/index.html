@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tafaqna Demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/static/app.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Tafaqna</p>
+          <h1>Turn a finalized agreement into the right Stream flow.</h1>
+          <p class="hero-text">
+            Paste one Arabic or English agreement, review what Tafaqna extracted,
+            then preview or generate the exact Stream payloads and payment link(s).
+          </p>
+        </div>
+        <div class="hero-card">
+          <p class="hero-card-label">Demo Checklist</p>
+          <ul>
+            <li>Arabic agreement included</li>
+            <li>Why-this-flow explanation</li>
+            <li>Dry-run fallback for Stream</li>
+          </ul>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="panel composer">
+          <div class="panel-header">
+            <h2>1. Agreement Input</h2>
+            <p>Use a demo agreement or paste your own finalized customer terms.</p>
+          </div>
+
+          <div class="demo-buttons" id="demo-buttons"></div>
+
+          <label class="field-block">
+            <span>Agreement text</span>
+            <textarea id="agreement-text" rows="8"></textarea>
+          </label>
+
+          <div class="composer-actions">
+            <button id="analyze-button" class="primary">Analyze Agreement</button>
+            <div class="status-badges">
+              <span id="groq-status" class="badge">Checking Groq…</span>
+              <span id="stream-status" class="badge">Checking Stream…</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel review" id="review-panel" hidden>
+          <div class="panel-header">
+            <h2>2. Review And Approve</h2>
+            <p>Edit anything before generation. The UI uses the deterministic decision result, not raw model output alone.</p>
+          </div>
+
+          <div class="callout" id="why-flow"></div>
+
+          <div class="review-grid">
+            <label class="field-block">
+              <span>Customer name</span>
+              <input id="customer-name" type="text" />
+            </label>
+            <label class="field-block">
+              <span>Phone</span>
+              <input id="customer-phone" type="text" />
+            </label>
+            <label class="field-block">
+              <span>Email</span>
+              <input id="customer-email" type="email" />
+            </label>
+            <label class="field-block">
+              <span>Currency</span>
+              <input id="currency" type="text" />
+            </label>
+            <label class="field-block toggle">
+              <span>Installments requested</span>
+              <input id="installments-requested" type="checkbox" />
+            </label>
+            <label class="field-block">
+              <span>Confidence</span>
+              <input id="confidence" type="number" min="0" max="1" step="0.01" />
+            </label>
+          </div>
+
+          <div class="tables">
+            <section>
+              <div class="section-header">
+                <h3>One-time items</h3>
+                <button type="button" data-add-item="one_time_items" class="secondary">Add</button>
+              </div>
+              <div id="one-time-items"></div>
+            </section>
+
+            <section>
+              <div class="section-header">
+                <h3>Recurring items</h3>
+                <button type="button" data-add-item="recurring_items" class="secondary">Add</button>
+              </div>
+              <div id="recurring-items"></div>
+            </section>
+          </div>
+
+          <div class="metadata-grid">
+            <div>
+              <h3>Evidence</h3>
+              <ul id="evidence-list"></ul>
+            </div>
+            <div>
+              <h3>Missing fields</h3>
+              <ul id="missing-fields-list"></ul>
+            </div>
+          </div>
+
+          <div class="composer-actions">
+            <label class="preview-toggle">
+              <input id="dry-run" type="checkbox" checked />
+              <span>Preview mode only</span>
+            </label>
+            <button id="generate-button" class="primary">Preview / Generate</button>
+          </div>
+        </section>
+
+        <section class="panel results" id="results-panel" hidden>
+          <div class="panel-header">
+            <h2>3. Result</h2>
+            <p>Dry run shows the exact Stream payloads. Live mode creates real Stream links when credentials are configured.</p>
+          </div>
+
+          <div id="result-summary" class="result-summary"></div>
+          <div id="generated-links" class="links-grid"></div>
+
+          <section>
+            <h3>Preview Actions</h3>
+            <div id="preview-actions" class="preview-actions"></div>
+          </section>
+        </section>
+
+        <section id="error-panel" class="error-panel" hidden></section>
+      </main>
+    </div>
+    <script src="/static/app.js" defer></script>
+  </body>
+</html>
