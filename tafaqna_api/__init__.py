@@ -1,3 +1,1 @@
-__all__ = [
-    "config",
-]
+"""Creator Deal Rooms demo package."""

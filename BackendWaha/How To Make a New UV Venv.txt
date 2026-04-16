@@ -1,5 +1,0 @@
-From your project directory:            uv venv
-This creates a virtual environment in:  .venv/
-Activate the environment:               .venv\Scripts\Activate.ps1
-Install individual packages:            uv pip install requests numpy
-Install from requirements.txt:          uv pip install -r requirements.txt
